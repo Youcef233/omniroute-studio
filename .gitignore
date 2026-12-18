@@ -1,0 +1,16 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Environment & local secrets
+.env
+*.local
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

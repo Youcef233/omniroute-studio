@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniRoute Studio — مساحة العمل المشتركة</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #eef2f5;
+      --text: #1b242c;
+      --muted: #607080;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --border: #dce3e8;
+      --danger: #dc2626;
+      --badge-bg: #e6f4f1;
+      --badge-text: #0f766e;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1720;
+      --surface: #18232e;
+      --surface-alt: #21303f;
+      --text: #e6edf3;
+      --muted: #8fa3b5;
+      --accent: #14b8a6;
+      --accent-hover: #0d9488;
+      --accent-text: #06211e;
+      --border: #2a3b4c;
+      --danger: #f87171;
+      --badge-bg: #133834;
+      --badge-text: #5eead4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .actions { display: flex; gap: 6px; align-items: center; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.84rem;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+
+    .view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .view.active { display: flex; }
+
+    /* Chat View */
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.65;
+    }
+
+    .empty h2 { color: var(--text); margin-bottom: 6px; font-size: 1.15rem; }
+
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 84%;
+    }
+
+    .msg-wrap.user { align-self: flex-start; }
+    .msg-wrap.assistant { align-self: flex-end; }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+    }
+
+    .msg-wrap.user .msg {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-wrap.assistant .msg {
+      background: var(--surface);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .composer-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      resize: none;
+      max-height: 140px;
+      min-height: 44px;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    /* Ideas View */
+    #ideas-view {
+      overflow-y: auto;
+      padding: 18px 16px;
+    }
+
+    .ideas-container {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .idea-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .idea-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .idea-form input, .idea-form select, .idea-form textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .idea-form input { flex: 1; min-width: 200px; }
+
+    .ideas-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .idea-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .idea-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .idea-card h3 { font-size: 0.98rem; }
+    .idea-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
+
+    .idea-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.84rem; color: var(--muted); }
+    .field input {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>OmniRoute Studio</h1>
+        <span id="mode-status">وضع المحاكاة (Demo) • النموذج: auto</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="chat-view">الدردشة</button>
+      <button class="tab-btn" data-tab="ideas-view">لوحة الأفكار (<span id="ideas-count">0</span>)</button>
+    </div>
+
+    <div class="actions">
+      <button id="theme-btn" title="تبديل المظهر">🌙</button>
+      <button id="clear-chat-btn">مسح الشات</button>
+      <button id="settings-btn">الإعدادات</button>
+    </div>
+  </header>
+
+  <section id="chat-view" class="view active">
+    <div id="chat-messages">
+      <div class="empty" id="empty-state">
+        <h2>مساحة عمل المدير والمهندس</h2>
+        <p>اكتب فكرتك أو سؤالك هنا؛ يعمل التطبيق الآن بوضع المحاكاة الفورية، ويمكنك ربطه بخادم OmniRoute الحقيقي أو حفظ أي رد كفكرة مشروع في لوحة الأفكار.</p>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <textarea id="message-input" rows="1" placeholder="اطرح فكرتك أو رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+        <button id="stop-btn" class="btn-danger" style="display:none;">إيقاف</button>
+        <button id="send-btn" class="btn-primary">إرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ideas-view" class="view">
+    <div class="ideas-container">
+      <form class="idea-form" id="idea-form">
+        <h3>إضافة فكرة جديدة إلى سجل المشروع</h3>
+        <div class="idea-row">
+          <input type="text" id="idea-title" placeholder="عنوان الفكرة أو الميزة..." required />
+          <select id="idea-stage">
+            <option value="فكرة خام">فكرة خام</option>
+            <option value="نموذج أولي">نموذج أولي</option>
+            <option value="جاهز لـ GitHub">جاهز لـ GitHub</option>
+          </select>
+        </div>
+        <textarea id="idea-notes" rows="2" placeholder="تفاصيل التنفيذ، نقاط الربط، أو ملاحظات لـ GitHub..."></textarea>
+        <div>
+          <button type="submit" class="btn-primary">حفظ الفكرة</button>
+        </div>
+      </form>
+
+      <div class="ideas-toolbar">
+        <strong>الأفكار المحفوظة</strong>
+        <div class="actions">
+          <button id="export-md-btn">تصدير Markdown</button>
+          <button id="export-json-btn">تصدير JSON</button>
+        </div>
+      </div>
+
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h2>إعدادات OmniRoute</h2>
+      <div class="checkbox-row">
+        <input type="checkbox" id="demo-mode-input" checked />
+        <label for="demo-mode-input">تفعيل وضع المحاكاة (Demo Mode) بدون خادم خارجي</label>
+      </div>
+      <div class="field">
+        <label for="base-url-input">عنوان الخادم (Base URL)</label>
+        <input type="text" id="base-url-input" placeholder="http://127.0.0.1:4000/v1" />
+      </div>
+      <div class="field">
+        <label for="model-input">اسم النموذج أو المسار (Model)</label>
+        <input type="text" id="model-input" placeholder="auto" />
+      </div>
+      <div class="field">
+        <label for="api-key-input">مفتاح الوصول (API Key - اختياري)</label>
+        <input type="password" id="api-key-input" placeholder="sk-..." />
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-settings-btn">إلغاء</button>
+        <button id="save-settings-btn" class="btn-primary">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_KEY = 'omniroute_studio_settings_v1';
+    const IDEAS_KEY = 'omniroute_studio_ideas_v1';
+    const THEME_KEY = 'omniroute_studio_theme_v1';
+
+    let settings = {
+      demoMode: true,
+      baseUrl: 'http://127.0.0.1:4000/v1',
+      model: 'auto',
+      apiKey: ''
+    };
+
+    let ideas = [];
+    let messages = [];
+    let abortController = null;
+    let demoTimer = null;
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const views = document.querySelectorAll('.view');
+    const chatMessages = document.getElementById('chat-messages');
+    const emptyState = document.getElementById('empty-state');
+    const messageInput = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const clearChatBtn = document.getElementById('clear-chat-btn');
+    const settingsBtn = document.getElementById('settings-btn');
+    const themeBtn = document.getElementById('theme-btn');
+    const modeStatus = document.getElementById('mode-status');
+
+    const ideaForm = document.getElementById('idea-form');
+    const ideaTitle = document.getElementById('idea-title');
+    const ideaStage = document.getElementById('idea-stage');
+    const ideaNotes = document.getElementById('idea-notes');
+    const ideasGrid = document.getElementById('ideas-grid');
+    const ideasCount = document.getElementById('ideas-count');
+    const exportMdBtn = document.getElementById('export-md-btn');
+    const exportJsonBtn = document.getElementById('export-json-btn');
+
+    const settingsModal = document.getElementById('settings-modal');
+    const demoModeInput = document.getElementById('demo-mode-input');
+    const baseUrlInput = document.getElementById('base-url-input');
+    const modelInput = document.getElementById('model-input');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
+    const cancelSettingsBtn = document.getElementById('cancel-settings-btn');
+
+    function updateStatusHeader() {
+      const modeText = settings.demoMode ? 'وضع المحاكاة (Demo)' : 'متصل بـ OmniRoute';
+      modeStatus.textContent = `${modeText} • النموذج: ${settings.model || 'auto'}`;
+    }
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (s) settings = { ...settings, ...s };
+      } catch {}
+
+      try {
+        const savedIdeas = JSON.parse(localStorage.getItem(IDEAS_KEY));
+        if (Array.isArray(savedIdeas)) ideas = savedIdeas;
+      } catch {}
+
+      const theme = localStorage.getItem(THEME_KEY) || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+
+      updateStatusHeader();
+      renderIdeas();
+    }
+
+    function saveIdeas() {
+      localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas));
+      renderIdeas();
+    }
+
+    function addIdea(title, stage, notes) {
+      ideas.unshift({
+        id: Date.now().toString(),
+        title: title.trim(),
+        stage,
+        notes: notes.trim(),
+        createdAt: new Date().toLocaleDateString('ar')
+      });
+      saveIdeas();
+    }
+
+    function renderIdeas() {
+      ideasCount.textContent = ideas.length;
+      if (!ideas.length) {
+        ideasGrid.innerHTML = '<p style="color:var(--muted)">لا توجد أفكار محفوظة بعد. أضف فكرتك الأولى أعلاه أو احفظها مباشرة من الدردشة.</p>';
+        return;
+      }
+      ideasGrid.innerHTML = '';
+      ideas.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'idea-card';
+        card.innerHTML = `
+          <div class="idea-top">
+            <span class="badge">${item.stage}</span>
+            <small style="color:var(--muted)">${item.createdAt}</small>
+          </div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.notes || 'بدون ملاحظات إضافية')}</p>
+          <div class="idea-footer">
+            <select aria-label="تغيير حالة الفكرة">
+              <option value="فكرة خام" ${item.stage === 'فكرة خام' ? 'selected' : ''}>فكرة خام</option>
+              <option value="نموذج أولي" ${item.stage === 'نموذج أولي' ? 'selected' : ''}>نموذج أولي</option>
+              <option value="جاهز لـ GitHub" ${item.stage === 'جاهز لـ GitHub' ? 'selected' : ''}>جاهز لـ GitHub</option>
+            </select>
+            <button class="btn-danger" data-delete="${item.id}">حذف</button>
+          </div>
+        `;
+        card.querySelector('select').addEventListener('change', (e) => {
+          item.stage = e.target.value;
+          saveIdeas();
+        });
+        card.querySelector('[data-delete]').addEventListener('click', () => {
+          ideas = ideas.filter((i) => i.id !== item.id);
+          saveIdeas();
+        });
+        ideasGrid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function appendMessage(role, text) {
+      emptyState.style.display = 'none';
+      const wrap = document.createElement('div');
+      wrap.className = `msg-wrap ${role}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg';
+      bubble.textContent = text;
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.innerHTML = `<span>${role === 'user' ? 'المدير' : 'المهندس'}</span>`;
+
+      if (role === 'assistant') {
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'link-btn';
+        saveBtn.textContent = 'حفظ كفكرة';
+        saveBtn.addEventListener('click', () => {
+          const snippet = bubble.textContent.trim();
+          if (!snippet) return;
+          const firstLine = snippet.split('\n')[0].slice(0, 60) || 'فكرة من المحادثة';
+          addIdea(firstLine, 'نموذج أولي', snippet);
+          switchTab('ideas-view');
+        });
+        meta.appendChild(saveBtn);
+      }
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return bubble;
+    }
+
+    function setStreaming(active) {
+      sendBtn.style.display = active ? 'none' : 'inline-block';
+      stopBtn.style.display = active ? 'inline-block' : 'none';
+      clearChatBtn.disabled = active;
+      settingsBtn.disabled = active;
+      messageInput.disabled = active;
+    }
+
+    function runDemoStream(promptText, targetEl, onComplete) {
+      const reply = `تم استلام توجيهك يا مدير بخصوص: "${promptText}".\n\nالمقترح الهندسي السريع:\n1. نبني نسخة أولية قابلة للاختبار فوراً ونحفظ مخرجاتها في لوحة الأفكار.\n2. نتحقق من استقرار التدفق والربط مع OmniRoute أو وضع المحاكاة.\n3. نرتب الملفات لتكون جاهزة للرفع على GitHub دون أي مفاتيح سرية مضمّنة.`;
+      const chars = Array.from(reply);
+      let idx = 0;
+      targetEl.textContent = '';
+
+      demoTimer = setInterval(() => {
+        if (idx >= chars.length) {
+          clearInterval(demoTimer);
+          demoTimer = null;
+          onComplete(reply);
+          return;
+        }
+        targetEl.textContent += chars[idx++];
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 16);
+    }
+
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || abortController || demoTimer) return;
+
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+
+      messages.push({ role: 'user', content: text });
+      appendMessage('user', text);
+
+      const assistantBubble = appendMessage('assistant', 'جاري التحضير...');
+      setStreaming(true);
+
+      if (settings.demoMode) {
+        runDemoStream(text, assistantBubble, (fullText) => {
+          messages.push({ role: 'assistant', content: fullText });
+          setStreaming(false);
+          messageInput.focus();
+        });
+        return;
+      }
+
+      abortController = new AbortController();
+      const cleanBase = settings.baseUrl.trim().replace(/\/+$/, '');
+      const endpoint = cleanBase.endsWith('/v1')
+        ? `${cleanBase}/chat/completions`
+        : `${cleanBase}/v1/chat/completions`;
+
+      let accumulated = '';
+      try {
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' };
+        if (settings.apiKey.trim()) headers['Authorization'] = `Bearer ${settings.apiKey.trim()}`;
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          signal: abortController.signal,
+          body: JSON.stringify({
+            model: settings.model.trim() || 'auto',
+            stream: true,
+            messages
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        assistantBubble.textContent = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const raw of lines) {
+            const line = raw.trim();
+            if (!line.startsWith('data:')) continue;
+            const data = line.slice(5).trim();
+            if (data === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(data);
+              const token = parsed?.choices?.[0]?.delta?.content;
+              if (token) {
+                accumulated += token;
+                assistantBubble.textContent = accumulated;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+              }
+            } catch {}
+          }
+        }
+        messages.push({ role: 'assistant', content: accumulated });
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          if (accumulated) messages.push({ role: 'assistant', content: accumulated });
+          else assistantBubble.textContent = '[تم إيقاف التوليد]';
+        } else {
+          assistantBubble.textContent = `تعذّر الاتصال بـ OmniRoute:\n${err.message}\n\nيمكنك تفعيل وضع المحاكاة من الإعدادات أو التحقق من تشغيل الخادم وإعدادات CORS.`;
+        }
+      } finally {
+        abortController = null;
+        setStreaming(false);
+        messageInput.focus();
+      }
+    }
+
+    function stopGeneration() {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        setStreaming(false);
+      }
+      if (abortController) {
+        abortController.abort();
+      }
+    }
+
+    function switchTab(targetId) {
+      tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === targetId));
+      views.forEach((v) => v.classList.toggle('active', v.id === targetId));
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    sendBtn.addEventListener('click', sendMessage);
+    stopBtn.addEventListener('click', stopGeneration);
+
+    clearChatBtn.addEventListener('click', () => {
+      messages = [];
+      chatMessages.innerHTML = '';
+      chatMessages.appendChild(emptyState);
+      emptyState.style.display = 'block';
+    });
+
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      demoModeInput.checked = settings.demoMode;
+      baseUrlInput.value = settings.baseUrl;
+      modelInput.value = settings.model;
+      apiKeyInput.value = settings.apiKey;
+      settingsModal.classList.add('open');
+    });
+
+    cancelSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+
+    saveSettingsBtn.addEventListener('click', () => {
+      settings = {
+        demoMode: demoModeInput.checked,
+        baseUrl: baseUrlInput.value.trim() || 'http://127.0.0.1:4000/v1',
+        model: modelInput.value.trim() || 'auto',
+        apiKey: apiKeyInput.value.trim()
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateStatusHeader();
+      settingsModal.classList.remove('open');
+    });
+
+    ideaForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!ideaTitle.value.trim()) return;
+      addIdea(ideaTitle.value, ideaStage.value, ideaNotes.value);
+      ideaTitle.value = '';
+      ideaNotes.value = '';
+    });
+
+    exportMdBtn.addEventListener('click', () => {
+      const md = ['# سجل أفكار OmniRoute Studio', ''].concat(
+        ideas.map((i) => `## ${i.title}
+- **الحالة:** ${i.stage}
+- **التاريخ:** ${i.createdAt}
+
+${i.notes || ''}
+`)
+      ).join('\n');
+      downloadFile('omniroute-ideas.md', md, 'text/markdown;charset=utf-8');
+    });
+
+    exportJsonBtn.addEventListener('click', () => {
+      downloadFile('omniroute-ideas.json', JSON.stringify(ideas, null, 2), 'application/json');
+    });
+
+    messageInput.addEventListener('input', () => {
+      messageInput.style.height = 'auto';
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + 'px';
+    });
+
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
