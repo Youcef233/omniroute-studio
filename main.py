@@ -1,7 +1,4 @@
-print('hello termux')
-cat << 'EOF' > main.py
 from __future__ import annotations
-
 import os
 import sys
 from pathlib import Path
